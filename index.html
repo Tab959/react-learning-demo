@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>React 入门 Demo</title>
+  </head>
+  <body>
+    <!--
+      React 应用不会像传统 HTML 那样把所有页面结构都写在 index.html 里。
+      这里通常只保留一个挂载点 root。
+
+      src/main.tsx 会找到这个 div，然后把 React 组件渲染进去。
+    -->
+    <div id="root"></div>
+
+    <!--
+      type="module" 表示按 ES Module 方式加载 JS。
+      Vite 会从 /src/main.tsx 开始分析依赖并启动 React 应用。
+    -->
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
