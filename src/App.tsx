@@ -1,7 +1,7 @@
 import { useState } from "react";
 import TodoForm from "./components/TodoForm";
 import TodoList from "./components/TodoList";
-import UserTable from "./components/UserTable";
+import DepartmentTable from "./components/DepartmentTable";
 import type { Todo } from "./types";
 
 const initialTodos: Todo[] = [
@@ -58,7 +58,7 @@ export default function App() {
       <section className="concept-grid">
         <article>
           <h2>组件</h2>
-          <p>把页面拆成小模块，例如 TodoForm、TodoList、UserTable。</p>
+          <p>把页面拆成小模块，例如 TodoForm、TodoList、DepartmentTable。</p>
         </article>
         <article>
           <h2>状态</h2>
@@ -80,7 +80,7 @@ export default function App() {
         />
       </section>
 
-      <UserTable />
+      <DepartmentTable />
     </main>
   );
 }

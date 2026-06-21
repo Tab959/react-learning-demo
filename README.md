@@ -16,6 +16,12 @@ npm install
 npm run dev
 ```
 
+部门表格依赖 FastAPI。启动前先按照以下文档配置并运行后端：
+
+```text
+D:\code\Python\FastApi-DEMO\README.md
+```
+
 然后打开终端输出的地址，通常是：
 
 ```text
@@ -29,10 +35,11 @@ http://127.0.0.1:5173
 - `src/App.tsx`：父组件，集中管理任务列表状态。
 - `src/components/TodoForm.tsx`：子组件，演示表单受控组件和提交事件。
 - `src/components/TodoList.tsx`：子组件，演示 props、列表渲染、条件渲染。
-- `src/components/UserTable.tsx`：演示组件加载后请求接口并渲染表格。
-- `src/api/mockApi.ts`：模拟后端接口。
+- `src/components/DepartmentTable.tsx`：查询真实部门、提交新增请求并渲染表格。
+- `src/api/departmentApi.ts`：封装访问 FastAPI 的 `fetch` 请求和 TypeScript 类型。
 - `src/types.ts`：公共 TypeScript 类型，例如任务 `Todo`。
 - `src/styles.css`：普通 CSS 样式。
+- `vite.config.js`：把开发环境的 `/api` 请求代理到 `127.0.0.1:8000`。
 
 ## 和前端三件套的对应关系
 
@@ -43,7 +50,7 @@ http://127.0.0.1:5173
 | innerHTML / append 更新页面 | setState 后自动重新渲染 | 数据变了，UI 自动跟着变 |
 | 表单 input.value | 受控组件 value + onChange | 输入框内容由 React state 管 |
 | 手写事件监听 addEventListener | JSX 上写 onClick / onSubmit | 事件绑定写在组件结构上 |
-| fetch 后 append 表格行 | fetch 后 setUsers，再 map 渲染 | 先改数据，再由 React 渲染 |
+| fetch 后 append 表格行 | fetch 后 setDepartments，再 map 渲染 | 先改数据，再由 React 渲染 |
 
 ## JSX 和 TSX 的区别
 
@@ -67,33 +74,33 @@ interface TodoListProps {
 
 ## React 核心概念
 
-1. 组件：把页面拆成函数，例如 `TodoForm`、`TodoList`、`UserTable`。
+1. 组件：把页面拆成函数，例如 `TodoForm`、`TodoList`、`DepartmentTable`。
 2. props：父组件传给子组件的数据或函数。
 3. state：组件内部会变化的数据，用 `useState` 保存。
 4. effect：组件渲染后要做的副作用，用 `useEffect`，例如请求接口。
 5. JSX/TSX：在 JS/TS 文件里写类似 HTML 的结构。
 
-## 真实后端接口怎么替换
+## React 获取 FastAPI 数据的链路
 
-现在的 `src/api/mockApi.ts` 是模拟接口：
-
-```js
-export function fetchUsers() {
-  return new Promise((resolve) => {
-    window.setTimeout(() => {
-      resolve({ code: 200, message: "success", data: mockUsers });
-    }, 600);
-  });
-}
+```text
+DepartmentTable useEffect
+  -> fetchDepartments()
+  -> fetch("/api/departments")
+  -> Vite proxy
+  -> FastAPI GET /api/departments
+  -> SQLAlchemy 查询 tlias.dept
+  -> JSON 返回 React
+  -> setDepartments(data)
+  -> React 重新渲染表格
 ```
 
-真实项目可替换成：
+新增时，`handleSubmit` 调用 `createDepartment()` 发送 POST；成功后再次执行
+`fetchDepartments()`，所以页面展示的是数据库的最新状态，而不是只在浏览器内临时添加一行。
 
-```js
-export async function fetchUsers() {
-  const response = await fetch("http://localhost:8080/api/users");
-  return response.json();
-}
+## 验证命令
+
+```powershell
+npm test
+npm run typecheck
+npm run build
 ```
-
-如果前端是 `5173` 端口，后端是 `8080` 端口，后端通常需要配置 CORS。
